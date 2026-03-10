@@ -1,0 +1,66 @@
+---
+name: ibon Information Skill
+description: "提供 AI 存取與查詢 ibon 相關設定檔 (API 127.0.0.1:9846) 的 Agent Skill，支援查詢機台整體環境版本 (store_data_DVersion) 及機台清單 (store_data_GD) 等巨量資料庫內容。"
+---
+
+# ibon Information Skill
+
+這個 Skill 主要提供 AI Agent 快速且安全地存取 `http://127.0.0.1:9846` 所提供的中介層資料庫 API。
+目前支援的查詢包含：
+1. **機台端整體環境版本** (`store_data_DVersion`)
+2. **ibon 機台清單** (`store_data_GD`)
+
+所有查詢皆透過 API 金鑰 (API Key) 保護，AI 透過本 Skill 內建的 Python script 即可輕易呼叫，並支援引數化來分頁與條件篩選。
+
+## 環境準備 (Setup)
+
+由於 API 存取需要認證授權，請確保你在執行前：
+1. 確認已安裝依賴套件結構：
+   ```bash
+   pip install -r d:/RootSiang/ibonInformationSkill/requirements.txt
+   ```
+2. 設定中介層 API Key：
+   請複製 `.env.example` 為 `.env`，並填寫 `IBON_API_KEY`：
+   ```env
+   IBON_API_KEY=your_api_key_here
+   ```
+
+## 執行方式與工具 (Usage)
+
+您可以使用本技能提供的 python 腳本 `scripts/query_api.py` 來進行查詢。
+
+### 1. 測試 API 連線
+```bash
+python d:/RootSiang/ibonInformationSkill/scripts/query_api.py --endpoint ping
+```
+
+### 2. 查詢機台環境版本 (DVersion)
+根據支援的參數，你可以查詢特定時間區間的版本：
+```bash
+python d:/RootSiang/ibonInformationSkill/scripts/query_api.py \
+  --endpoint store_data_DVersion \
+  --skip 0 \
+  --limit 100 \
+  --params '{"App_Date_start": "2024-01-01", "App_Date_end": "2024-12-31"}'
+```
+
+### 3. 查詢機台清單 (GD)
+支援超過兩萬筆大資料，提供多個篩選條件。
+```bash
+python d:/RootSiang/ibonInformationSkill/scripts/query_api.py \
+  --endpoint store_data_GD \
+  --skip 0 \
+  --limit 50 \
+  --params '{"Store_id": "112233", "Store_status": 1}'
+```
+
+## 參數與回傳結構
+
+`query_api.py` 的參數列表：
+- `--endpoint`: 目標 API 端點，支援 `ping`, `store_data_DVersion`, `store_data_GD`。
+- `--skip`: 查詢的起始筆數 (預設 0)。
+- `--limit`: 查詢的筆數限制 (預設 100)。
+- `--params`: 篩選參數，請提供 JSON 格式字串。例如 `{"Store_id": "112233"}`。
+
+輸出：
+JSON 格式字串，直接印在標準輸出上，便於 AI Agent 擷取、整理並回答給使用者。
