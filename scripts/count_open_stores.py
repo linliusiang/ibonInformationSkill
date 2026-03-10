@@ -4,8 +4,9 @@ from dotenv import load_dotenv
 
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '..', '.env'))
 api_key = os.environ.get("IBON_API_KEY")
+host = os.environ.get("IBON_API_HOST", "127.0.0.1")
 
-url = "http://127.0.0.1:9846/api/v1/store_data_GD"
+url = f"http://{host}:9846/api/v1/store_data_GD"
 headers = {"X-API-Key": api_key}
 params = {"Store_status": 0, "limit": 1000, "skip": 0}
 

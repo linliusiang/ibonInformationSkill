@@ -13,11 +13,13 @@ ENV_PATH = os.path.join(PROJECT_DIR, ".env")
 load_dotenv(dotenv_path=ENV_PATH)
 
 API_KEY = os.environ.get("IBON_API_KEY")
-BASE_URL = "http://127.0.0.1:9846"
+ENV_HOST = os.environ.get("IBON_API_HOST", "127.0.0.1")
 
-def query_api(endpoint: str, skip: int, limit: int, params: dict):
+def query_api(host: str, endpoint: str, skip: int, limit: int, params: dict):
+    base_url = f"http://{host}:9846"
+    
     if endpoint == "ping":
-        url = f"{BASE_URL}/api/v1/ping"
+        url = f"{base_url}/api/v1/ping"
         headers = {}
     elif endpoint in ["store_data_DVersion", "store_data_GD"]:
         if not API_KEY:
@@ -54,6 +56,7 @@ def query_api(endpoint: str, skip: int, limit: int, params: dict):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Query ibon Information API")
+    parser.add_argument("--host", type=str, default=ENV_HOST, help="API server IP address")
     parser.add_argument("--endpoint", type=str, required=True, help="API endpoint: ping, store_data_DVersion, store_data_GD")
     parser.add_argument("--skip", type=int, default=0, help="Number of records to skip")
     parser.add_argument("--limit", type=int, default=100, help="Maximum number of records to return")
@@ -67,4 +70,4 @@ if __name__ == "__main__":
         print("Error: --params must be a valid JSON string.")
         sys.exit(1)
 
-    query_api(endpoint=args.endpoint, skip=args.skip, limit=args.limit, params=additional_params)
+    query_api(host=args.host, endpoint=args.endpoint, skip=args.skip, limit=args.limit, params=additional_params)

@@ -5,12 +5,18 @@ description: "提供 AI 存取與查詢 ibon 相關設定檔 (API 127.0.0.1:9846
 
 # ibon Information Skill
 
-這個 Skill 主要提供 AI Agent 快速且安全地存取 `http://127.0.0.1:9846` 所提供的中介層資料庫 API。
+這個 Skill 主要提供 AI Agent 快速且安全地存取 `http://<IP>:9846` 所提供的中介層資料庫 API。
 目前支援的查詢包含：
 1. **機台端整體環境版本** (`store_data_DVersion`)
 2. **ibon 機台清單** (`store_data_GD`)
 
 所有查詢皆透過 API 金鑰 (API Key) 保護，AI 透過本 Skill 內建的 Python script 即可輕易呼叫，並支援引數化來分頁與條件篩選。
+
+> [!IMPORTANT]
+> **AI AGENT INSTRUCTION:**
+> **使用此 Skill 前，必須先向使用者確認目標 API 的 IP 位址！**
+> 預設的 `127.0.0.1` 只是範例，實際連線的 IP 是可以變動的。如果使用者沒有主動提供 IP，你必須停止並詢問使用者：「請問這次要查詢的 API IP 位址為何？（例如 127.0.0.1）」。
+> 確認 IP 後，在執行腳本時帶入 `--host <IP>` 參數。
 
 ## 環境準備 (Setup)
 
@@ -20,9 +26,10 @@ description: "提供 AI 存取與查詢 ibon 相關設定檔 (API 127.0.0.1:9846
    pip install -r d:/RootSiang/ibonInformationSkill/requirements.txt
    ```
 2. 設定中介層 API Key：
-   請複製 `.env.example` 為 `.env`，並填寫 `IBON_API_KEY`：
+   請複製 `.env.example` 為 `.env`，並填寫 `IBON_API_KEY` 與 `IBON_API_HOST` (如果在腳本不帶 `--host` 參數，則會抓取 `IBON_API_HOST`)：
    ```env
    IBON_API_KEY=your_api_key_here
+   IBON_API_HOST=127.0.0.1
    ```
 
 ## 執行方式與工具 (Usage)
@@ -31,13 +38,14 @@ description: "提供 AI 存取與查詢 ibon 相關設定檔 (API 127.0.0.1:9846
 
 ### 1. 測試 API 連線
 ```bash
-python d:/RootSiang/ibonInformationSkill/scripts/query_api.py --endpoint ping
+python d:/RootSiang/ibonInformationSkill/scripts/query_api.py --host 127.0.0.1 --endpoint ping
 ```
 
 ### 2. 查詢機台環境版本 (DVersion)
 根據支援的參數，你可以查詢特定時間區間的版本：
 ```bash
 python d:/RootSiang/ibonInformationSkill/scripts/query_api.py \
+  --host 127.0.0.1 \
   --endpoint store_data_DVersion \
   --skip 0 \
   --limit 100 \
@@ -48,6 +56,7 @@ python d:/RootSiang/ibonInformationSkill/scripts/query_api.py \
 支援超過兩萬筆大資料，提供多個篩選條件。
 ```bash
 python d:/RootSiang/ibonInformationSkill/scripts/query_api.py \
+  --host 127.0.0.1 \
   --endpoint store_data_GD \
   --skip 0 \
   --limit 50 \
@@ -57,6 +66,7 @@ python d:/RootSiang/ibonInformationSkill/scripts/query_api.py \
 ## 參數與回傳結構
 
 `query_api.py` 的參數列表：
+- `--host`: 目標 API 的 IP 位址 (預設會從 `.env` 的 `IBON_API_HOST` 讀取，若無則為 `127.0.0.1`)。
 - `--endpoint`: 目標 API 端點，支援 `ping`, `store_data_DVersion`, `store_data_GD`。
 - `--skip`: 查詢的起始筆數 (預設 0)。
 - `--limit`: 查詢的筆數限制 (預設 100)。
