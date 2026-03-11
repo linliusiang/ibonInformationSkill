@@ -14,9 +14,13 @@ description: "提供 AI 存取與查詢 ibon 相關設定檔 (API 127.0.0.1:9846
 
 > [!IMPORTANT]
 > **AI AGENT INSTRUCTION:**
-> **使用此 Skill 前，必須先向使用者確認目標 API 的 IP 位址！**
-> 預設的 `127.0.0.1` 只是範例，實際連線的 IP 是可以變動的。如果使用者沒有主動提供 IP，你必須停止並詢問使用者：「請問這次要查詢的 API IP 位址為何？（例如 127.0.0.1）」。
-> 確認 IP 後，在執行腳本時帶入 `--host <IP>` 參數。
+> **使用此 Skill 前，必須先向使用者確認目標 API 的 IP 位址，並驗證 API 資訊！**
+> 1. 預設的 `127.0.0.1` 只是範例，實際連線的 IP 是可以變動的。如果使用者沒有主動提供 IP，你必須停止並詢問使用者：「請問這次要查詢的 API IP 位址為何？（例如 127.0.0.1）」。
+> 2. 確認 IP 後，必須先存取 `http://<IP>:9846/openapi.json`，並驗證以下資訊：
+>    - 抬頭 (title) 必須為 `"ibon Data Access API for AI"`。
+>    - 中介層資料庫 API 版號 (version) 必須與目前的 Skill 相符 (目前此 Skill 對應的版本為 `1.0311.115`)。
+>    若不符合，請提醒使用者。
+> 3. 確認無誤後，再執行腳本進行查詢，帶入 `--host <IP>` 參數。
 
 ## 環境準備 (Setup)
 
@@ -53,7 +57,14 @@ python d:/RootSiang/ibonInformationSkill/scripts/query_api.py \
 ```
 
 ### 3. 查詢機台清單 (GD)
-支援超過兩萬筆大資料，提供多個篩選條件。
+支援超過兩萬筆大資料，並提供以下篩選條件：
+- `Store_id` (字串): 店號
+- `Store_Name` (字串): 店名
+- `PCIP` (字串): 機台 IP 位址
+- `Pc_in_store` (整數): 店舖第幾台機台 (0為第一台, 1為第二台)
+- `Store_status` (整數): 機台最新狀態 (例如 0正常對外營業, 1未開幕等)
+
+範例查詢：
 ```bash
 python d:/RootSiang/ibonInformationSkill/scripts/query_api.py \
   --host 127.0.0.1 \

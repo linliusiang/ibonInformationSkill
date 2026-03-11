@@ -27,7 +27,7 @@ def query_api(host: str, endpoint: str, skip: int, limit: int, params: dict):
             print("Please create an .env file from .env.example with the correct X-API-Key.")
             sys.exit(1)
         
-        url = f"{BASE_URL}/api/v1/{endpoint}"
+        url = f"{base_url}/api/v1/{endpoint}"
         headers = {"X-API-Key": API_KEY}
     else:
         print(f"Error: Unsupported endpoint '{endpoint}'")
