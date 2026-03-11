@@ -19,7 +19,7 @@ description: "提供 AI 存取與查詢 ibon 相關設定檔 (API 127.0.0.1:9846
 > 2. 確認 IP 後，必須先存取 `http://<IP>:9846/openapi.json`，並驗證以下資訊：
 >    - 抬頭 (title) 必須為 `"ibon Data Access API for AI"`。
 >    - 中介層資料庫 API 版號 (version) 必須與目前的 Skill 相符 (目前此 Skill 對應的版本為 `1.0311.115`)。
->    若不符合，請提醒使用者。
+>    **若不符合，請提醒使用者並停止使用此 Skill。**
 > 3. 確認無誤後，再執行腳本進行查詢，帶入 `--host <IP>` 參數。
 
 ## 環境準備 (Setup)
